@@ -1,0 +1,36 @@
+name: Boletins
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 13 * * *"   # 10h30 em Santarém
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pandas matplotlib requests xarray netCDF4 tifffile imagecodecs
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Gerar os boletins
+        env:
+          ID: ${{ secrets.AURASSURE_ACCESS_ID }}
+          KEY: ${{ secrets.AURASSURE_ACCESS_KEY }}
+          URL_SITE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          printf 'AURASSURE_ACCESS_ID=%s\nAURASSURE_ACCESS_KEY=%s\n' "$ID" "$KEY" > chave_aurassure.env
+          python montar.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+      - name: Avisar se algum boletim falhou
+        run: test ! -s falhas.txt
