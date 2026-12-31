@@ -25,6 +25,8 @@ td b{display:inline-block;width:12px;height:12px;margin-right:6px}footer{font-si
 <body>
 <main>
 <h1>Qualidade do ar</h1>
+<div id="agora" hidden style="border:2px solid var(--ln);padding:12px 16px;margin:16px 0"></div>
+<h2>Boletim do dia anterior</h2>
 <div class="mu" id="sub"></div>
 <div id="aviso" hidden></div>
 <section id="topo"><span id="iq"></span><span id="cat"></span><div class="mu" id="pol"></div></section>
@@ -53,6 +55,11 @@ const sub=c=>{const p=[[0,0],[15,40],[50,80],[75,120],[125,200],[300,400]];for(l
 const n=v=>v==null?"—":Math.round(v).toLocaleString("pt-BR");
 const $=id=>document.getElementById(id);
 const el=(tag,txt,pai)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;pai.append(e);return e};
+if(D.agora){const a=D.agora,q=$("agora");q.hidden=false;
+el("div",`Agora: última medição em ${a.data}, hora das ${a.hora}h`,q).className="mu";
+el("div",`MP2,5: ${n(a.pm25)} µg/m³`,q).style.cssText="font-size:2.4rem;font-weight:800;border-left:12px solid "+cat(sub(a.pm25))[2]+";padding-left:12px";
+if(a.media!=null)el("div",`Média das últimas 24 horas: ${n(a.media)} µg/m³`,q);
+el("div","Valor de uma hora não é o índice oficial (IQAr), que usa a média de 24 horas.",q).className="mu"}
 const r=D.dia, ok=r.horas_validas>=18;
 $("sub").textContent=`${D.lugar}, média de 24 horas de ${D.data}`;
 const avisos=[];

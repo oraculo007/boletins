@@ -25,7 +25,7 @@ def limpo(v):
 cidade, sensor_id, lat, lon = q.SENSORES["santarem"]
 ini = datetime.combine(dia, datetime.min.time())
 try:
-    h = q.calibrar(q.baixar(sensor_id, ini - timedelta(days=6), ini + timedelta(days=1)), lat, lon)
+    h = q.calibrar(q.baixar(sensor_id, ini - timedelta(days=6), datetime.now(q.FUSO).replace(tzinfo=None)), lat, lon)
 except q.SemDados as e:
     sys.exit(f"{cidade}: {e}")
 horas, r = q.resumo_do_dia(h, dia)
@@ -56,6 +56,20 @@ dados = {"lugar": q.lugar(cidade), "data": f"{dia:%d/%m/%Y}",
          "dia": {k: (limpo(v) if isinstance(v, float) else v) for k, v in r.items()},
          "texto": q.texto_do_dia(cidade, dia, r), "frases": q.destaques(r, vespera),
          "horas": [limpo(v) for v in horas["pm25_hora"]], "semana": semana, "sensores": sensores, "nota": nota}
+
+# quadro "Agora": última hora medida e média das 24 horas que terminam nela
+serie = []
+for d in (hoje - timedelta(days=1), hoje):
+    t = q.resumo_do_dia(h, d)[0]
+    valores = [None] * 24 if t is None else [limpo(v) for v in t["pm25_hora"]]
+    serie += [(d, n, v) for n, v in enumerate(valores)]
+medidas = [i for i, x in enumerate(serie) if x[2] is not None]
+if medidas:
+    i = medidas[-1]
+    d, hora, valor = serie[i]
+    ult = [x[2] for x in serie[max(0, i - 23):i + 1] if x[2] is not None]
+    dados["agora"] = {"data": f"{d:%d/%m}", "hora": hora, "pm25": valor,
+                      "media": limpo(sum(ult) / len(ult)) if len(ult) >= 18 else None}
 
 modelo = (q.PASTA / "modelo_pagina_ar.html").read_text(encoding="utf-8")
 js = json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")
