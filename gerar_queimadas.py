@@ -94,20 +94,24 @@ def pagina(dia, focos, rk, r, hist):
     barras = "".join(f'<div title="{d:%d/%m}: {"sem dados" if v is None else n(v)}"><small>{"s/d" if v is None else n(v)}</small>'
                      f'<i style="height:{(v or 0) / pico * 150:.0f}px"></i><small>{d:%d}</small></div>' for d, v in tot.items())
     frases = "".join(f"<li>{e(f)}</li>" for f in q.destaques(dia, focos, r, hist))
-    css = """#qm{max-width:1162px;margin:auto;padding:24px 16px;color:#1F2A30;background:#fff;line-height:1.5}
-#qm h2{font-size:1.9rem;margin:0}#qm h3{font-size:1.15rem;margin:32px 0 12px}#qm .c{display:flex;flex-wrap:wrap;gap:16px 44px;margin:24px 0;border-left:12px solid #C62828;padding-left:18px}
-#qm .c span{display:block;color:#6B7378;font-size:.85rem}#qm .c b{font-size:2.4rem;line-height:1.2}
-#qm .g{display:flex;flex-wrap:wrap;gap:32px}#qm .g>div{flex:1 1 340px;min-width:0}#qm svg{width:100%;height:auto}
-#qm .m{display:flex;gap:8px;margin:6px 0;font-size:.9rem}#qm .m span{width:40%}#qm .m p{flex:1;margin:0;display:flex;align-items:center;gap:6px}#qm .m i{height:16px;background:#C62828}
+    css = """#qm{max-width:1162px;margin:auto;padding:24px 16px;color:#1F2A30;background:#fff;line-height:1.5;box-sizing:border-box}
+#qm *{box-sizing:border-box}#qm h2{font-size:1.9rem;margin:0}#qm h3{font-size:1.05rem;margin:0 0 12px}
+#qm .c{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:16px 0}
+#qm .c>div{border:1px solid #dfe4e5;border-top:6px solid #C62828;border-radius:12px;padding:12px 16px}
+#qm .c span{display:block;color:#5d666c;font-size:.85rem}#qm .c b{font-size:2.3rem;line-height:1.2}
+#qm .cx{background:#f6f8f7;border:1px solid #dfe4e5;border-radius:12px;padding:20px;margin-bottom:16px;min-width:0}#qm .cx:empty{display:none}
+#qm .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}#qm svg{width:100%;height:auto}
+#qm .m{display:flex;gap:8px;margin:10px 0;font-size:.9rem}#qm .m span{width:40%}#qm .m p{flex:1;margin:0;display:flex;align-items:center;gap:6px}#qm .m i{height:18px;background:#C62828}
 #qm .d{display:flex;align-items:flex-end;gap:2px}#qm .d div{flex:1;min-width:0;text-align:center}#qm .d i{display:block;background:#C62828}#qm .d small{font-size:.6rem;display:block}
-#qm table{width:100%;border-collapse:collapse;font-size:.85rem;margin:0}#qm th,#qm td{border:1px solid #dfe4e5;padding:8px;text-align:left}
-#qm footer{font-size:.8rem;color:#6B7378;margin-top:24px}"""
+#qm table{width:100%;border-collapse:collapse;font-size:.85rem;margin:0 0 8px;background:#fff}#qm th,#qm td{border:1px solid #dfe4e5;padding:8px;text-align:left}
+#qm img{margin:0 auto}#qm footer{font-size:.8rem;color:#5d666c}"""
     return (f'<style>{css}</style><section id="qm"><h2>Queimadas no Pará</h2><div>Focos de calor em 24 horas, {dia:%d/%m/%Y}</div>'
-            f'<div class="c">{cards}</div><p>{e(q.texto_do_dia(dia, rk, r))}</p><ul>{frases}</ul>'
-            f'<div class="g"><div><h3>Onde foram detectados</h3>{mapa(focos)}</div><div><h3>Municípios com mais focos</h3>{linhas}</div></div>'
-            f'<h3>Focos por dia no Pará</h3><div class="d">{barras}</div>'
-            f'{comparacao(dia, r["focos_mes"])}{previsao(datetime.now(q.FUSO).date())}'
-            f'{risco_pagina.trecho(dia)}'
+            f'<div class="c">{cards}</div><div class="cx"><h3>Resumo do dia</h3><p>{e(q.texto_do_dia(dia, rk, r))}</p><ul>{frases}</ul></div>'
+            f'<div class="g"><div class="cx"><h3>Onde foram detectados</h3>{mapa(focos)}</div><div class="cx"><h3>Municípios com mais focos</h3>{linhas}</div></div>'
+            f'<div class="cx"><h3>Focos por dia no Pará</h3><div class="d">{barras}</div></div>'
+            f'<div class="cx">{comparacao(dia, r["focos_mes"])}</div>'
+            f'<div class="cx">{risco_pagina.trecho(dia)}</div>'
+            f'<div class="cx">{previsao(datetime.now(q.FUSO).date())}</div>'
             f'<footer>Satélite {q.SATELITE} (VIIRS), Programa Queimadas do INPE. Malha municipal: IBGE. Elaboração: LAMBDA/UFOPA. '
             'Um foco é uma detecção por satélite e não representa automaticamente um incêndio confirmado.</footer></section>')
 

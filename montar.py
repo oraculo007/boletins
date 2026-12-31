@@ -11,7 +11,7 @@ falhas = []
 for nome, script, saida in (("ar", "gerar_pagina.py", "qualidade_ar.html"),
                             ("queimadas", "gerar_queimadas.py", "queimadas.html")):
     destino = Path("site") / f"{nome}.html"
-    if nome == "queimadas":  # uma vez por dia basta; nas outras horas mantém a que está no ar
+    if nome == "queimadas" and os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":  # uma vez por dia basta; nas outras horas mantém a que está no ar
         agora = datetime.now(timezone(timedelta(hours=-3)))
         try:
             urllib.request.urlretrieve(os.environ["URL_SITE"] + "/queimadas.html", destino)
