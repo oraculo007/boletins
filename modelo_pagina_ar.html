@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualidade do ar — LAMBDA/UFOPA</title>
+<style>
+:root{--bg:#fff;--tx:#1F2A30;--mu:#5d666c;--ln:#dfe4e5;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#141c20;--tx:#e8eef0;--mu:#a3b0b6;--ln:#314047;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1162px;margin:auto;padding:24px 16px}h1{font-size:1.9rem;margin:0}h2{font-size:1.15rem;margin:40px 0 12px}
+.mu{color:var(--mu)}#aviso{border:2px solid #EC8924;padding:10px 14px;margin:16px 0}
+#topo{border-left:12px solid var(--c);padding-left:18px;margin:24px 0}#iq{font-size:5rem;font-weight:800;line-height:1}
+#cat{font-size:1.8rem;font-weight:700;margin-left:12px}
+.esc{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;font-size:.75rem;text-align:center}.esc i{display:block;height:12px}
+.esc .at{font-weight:800;text-decoration:underline}
+dl{display:flex;flex-wrap:wrap;gap:16px 40px;margin:24px 0}dt{color:var(--mu);font-size:.85rem}dd{margin:0;font-size:1.7rem;font-weight:700}
+.barras{display:flex;align-items:flex-end;gap:2px;height:200px;border-bottom:1px solid var(--ln)}
+.barras div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.65rem;min-width:0}
+.barras i{display:block}.eixo{display:flex;gap:2px;font-size:.65rem;color:var(--mu)}.eixo span{flex:1;text-align:center;min-width:0}
+.rol{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--ln)}
+td b{display:inline-block;width:12px;height:12px;margin-right:6px}footer{font-size:.8rem;margin-top:32px}
+</style>
+</head>
+<body>
+<main>
+<h1>Qualidade do ar</h1>
+<div class="mu" id="sub"></div>
+<div id="aviso" hidden></div>
+<section id="topo"><span id="iq"></span><span id="cat"></span><div class="mu" id="pol"></div></section>
+<div class="esc" id="esc"></div>
+<dl id="num"></dl>
+<p id="texto"></p><ul id="frases"></ul>
+<h2>MP2,5 hora a hora (µg/m³)</h2><div class="barras" id="horas"></div><div class="eixo" id="eh"></div>
+<h2>Últimos 7 dias (IQAr)</h2><div class="barras" id="dias"></div><div class="eixo" id="ed"></div>
+<h2>Onde há sensores</h2>
+<div class="rol"><table><thead><tr><th>Local</th><th>IQAr</th><th>MP2,5</th><th>MP10</th><th>Horas</th></tr></thead><tbody id="sens"></tbody></table></div>
+<footer class="mu" id="rod"></footer>
+</main>
+<script>
+let D = /*DADOS*/null;
+const exemplo = !D;
+if (exemplo) D = {lugar:"Santarém – PA", data:"00/00/0000",
+  dia:{iqar:52, pm25_24h:23, pm10_24h:34, pm25_max:61, hora_max:"19h", poluente:"MP2,5", horas_validas:24},
+  texto:"Texto de exemplo do boletim.", frases:["Frase de destaque de exemplo."],
+  horas:Array.from({length:24},(_,i)=>Math.round(22+14*Math.sin(i/3.5))),
+  semana:[31,38,45,62,88,57,52].map((v,i)=>({d:"dia "+(i+1),iqar:v})),
+  sensores:[{nome:"Santarém",iqar:52,pm25:23,pm10:34,horas:24},{nome:"Monte Alegre",iqar:28,pm25:11,pm10:17,horas:23}],
+  nota:""};
+const C=[[40,"Boa","#4EA62C"],[80,"Moderada","#F7D400"],[120,"Ruim","#EC8924"],[200,"Muito ruim","#CB0912"],[400,"Péssima","#950060"]];
+const cat=v=>C.find(c=>v<=c[0])||C[4];
+const sub=c=>{const p=[[0,0],[15,40],[50,80],[75,120],[125,200],[300,400]];for(let i=1;i<p.length;i++){const[a,x]=p[i-1],[b,y]=p[i];if(c<=b)return x+(c-a)/(b-a)*(y-x)}return 400};
+const n=v=>v==null?"—":Math.round(v).toLocaleString("pt-BR");
+const $=id=>document.getElementById(id);
+const el=(tag,txt,pai)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;pai.append(e);return e};
+const r=D.dia, ok=r.horas_validas>=18;
+$("sub").textContent=`${D.lugar}, média de 24 horas de ${D.data}`;
+const avisos=[];
+if(exemplo)avisos.push("Dados de exemplo, não são medições. Não publique este arquivo: gere a página com gerar_pagina.py.");
+if(r.horas_validas<24)avisos.push(`Dia com ${r.horas_validas} das 24 horas medidas.`+(ok?"":" Menos de 18 horas: sem IQAr do dia."));
+if(avisos.length){$("aviso").hidden=false;$("aviso").textContent=avisos.join(" ")}
+$("topo").style.setProperty("--c",ok?cat(r.iqar)[2]:"#999");
+$("iq").textContent=ok?n(r.iqar):"—";$("cat").textContent=ok?cat(r.iqar)[1]:"Dia incompleto";
+$("pol").textContent="Índice de qualidade do ar (IQAr). Poluente determinante: "+r.poluente;
+C.forEach(c=>{const d=el("div",null,$("esc"));el("i",null,d).style.background=c[2];const s=el("span",c[1],d);if(ok&&cat(r.iqar)===c)s.className="at"});
+[["MP2,5, média de 24 h",r.pm25_24h],["MP10, média de 24 h",r.pm10_24h],[`MP2,5, maior hora (${r.hora_max})`,r.pm25_max]].forEach(([t,v])=>{const d=el("div",null,$("num"));el("dt",t,d);el("dd",n(v)+" µg/m³",d)});
+$("texto").textContent=ok?D.texto:"";if(ok)D.frases.forEach(f=>el("li",f,$("frases")));
+function barras(id,eixo,vals,rot,cor){const m=Math.max(1,...vals.map(v=>v||0));vals.forEach((v,i)=>{const d=el("div",null,$(id));d.title=`${rot[i]}: ${n(v)}`;el("span",v==null?"":n(v),d);const b=el("i",null,d);b.style.height=(v||0)/m*85+"%";if(v!=null)b.style.background=cor(v);el("span",rot[i],$(eixo))})}
+barras("horas","eh",D.horas,D.horas.map((_,i)=>i%3?"":i+"h"),v=>cat(sub(v))[2]);
+barras("dias","ed",D.semana.map(x=>x.iqar),D.semana.map(x=>x.d),v=>cat(v)[2]);
+D.sensores.forEach(s=>{const tr=el("tr",null,$("sens"));el("td",s.nome,tr);const td=el("td",null,tr);
+if(s.iqar!=null&&s.horas>=18){el("b",null,td).style.background=cat(s.iqar)[2];td.append(`${n(s.iqar)} ${cat(s.iqar)[1]}`)}else td.textContent=s.horas?"Parcial":"Sem dados";
+[s.pm25,s.pm10,s.horas].forEach(v=>el("td",n(v),tr))});
+$("rod").textContent=(D.nota?D.nota+" ":"")+"IQAr conforme a Resolução CONAMA nº 506/2024. Dados: Aurassure, com calibração do sensor feita pelo LAMBDA/UFOPA. Elaboração: LAMBDA/UFOPA. * Calibração ainda não conferida.";
+</script>
+</body>
+</html>
