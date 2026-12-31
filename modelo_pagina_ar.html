@@ -5,38 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qualidade do ar — LAMBDA/UFOPA</title>
 <style>
-:root{--bg:#fff;--tx:#1F2A30;--mu:#5d666c;--ln:#dfe4e5;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#141c20;--tx:#e8eef0;--mu:#a3b0b6;--ln:#314047;color-scheme:dark}}
+:root{--bg:#fff;--tx:#1F2A30;--mu:#5d666c;--ln:#dfe4e5;--cx:#f6f8f7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#141c20;--tx:#e8eef0;--mu:#a3b0b6;--ln:#314047;--cx:#1b262b;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
-main{max-width:1162px;margin:auto;padding:24px 16px}h1{font-size:1.9rem;margin:0}h2{font-size:1.15rem;margin:40px 0 12px}
-.mu{color:var(--mu)}#aviso{border:2px solid #EC8924;padding:10px 14px;margin:16px 0}
-#topo{border-left:12px solid var(--c);padding-left:18px;margin:24px 0}#iq{font-size:5rem;font-weight:800;line-height:1}
-#cat{font-size:1.8rem;font-weight:700;margin-left:12px}
-.esc{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;font-size:.75rem;text-align:center}.esc i{display:block;height:12px}
+main{max-width:1162px;margin:auto;padding:24px 16px}h1{font-size:1.9rem;margin:0 0 16px}h2{font-size:1.05rem;margin:0 0 12px}
+.mu{color:var(--mu)}#aviso{border:2px solid #EC8924;padding:10px 14px;margin:0 0 16px}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-bottom:16px}
+.cx{background:var(--cx);border:1px solid var(--ln);border-radius:12px;padding:20px;min-width:0}
+#topo{border-left:12px solid var(--c);padding-left:16px;margin:12px 0}#iq{font-size:4.5rem;font-weight:800;line-height:1}
+#cat{font-size:1.7rem;font-weight:700;margin-left:12px}
+.esc{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;font-size:.7rem;text-align:center}.esc i{display:block;height:10px}
 .esc .at{font-weight:800;text-decoration:underline}
-dl{display:flex;flex-wrap:wrap;gap:16px 40px;margin:24px 0}dt{color:var(--mu);font-size:.85rem}dd{margin:0;font-size:1.7rem;font-weight:700}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:0 0 16px}dl div{border:1px solid var(--ln);border-radius:12px;padding:14px 20px}
+dt{color:var(--mu);font-size:.85rem}dd{margin:0;font-size:1.7rem;font-weight:700}
 .barras{display:flex;align-items:flex-end;gap:2px;height:200px;border-bottom:1px solid var(--ln)}
-.barras div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.65rem;min-width:0}
+.barras div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.6rem;min-width:0}
 .barras i{display:block}.eixo{display:flex;gap:2px;font-size:.65rem;color:var(--mu)}.eixo span{flex:1;text-align:center;min-width:0}
-.rol{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--ln)}
-td b{display:inline-block;width:12px;height:12px;margin-right:6px}footer{font-size:.8rem;margin-top:32px}
+.rol{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--ln)}
+td b{display:inline-block;width:12px;height:12px;margin-right:6px}#texto{margin-top:0}footer{font-size:.8rem;margin-top:24px}
 </style>
 </head>
 <body>
 <main>
 <h1>Qualidade do ar</h1>
-<div id="agora" hidden style="border:2px solid var(--ln);padding:12px 16px;margin:16px 0"></div>
-<h2>Boletim do dia anterior</h2>
-<div class="mu" id="sub"></div>
 <div id="aviso" hidden></div>
-<section id="topo"><span id="iq"></span><span id="cat"></span><div class="mu" id="pol"></div></section>
-<div class="esc" id="esc"></div>
+<div class="par">
+<div id="agora" class="cx" hidden></div>
+<section class="cx"><h2>Boletim do dia anterior</h2><div class="mu" id="sub"></div>
+<div id="topo"><span id="iq"></span><span id="cat"></span><div class="mu" id="pol"></div></div>
+<div class="esc" id="esc"></div></section>
+</div>
 <dl id="num"></dl>
-<p id="texto"></p><ul id="frases"></ul>
-<h2>MP2,5 hora a hora (µg/m³)</h2><div class="barras" id="horas"></div><div class="eixo" id="eh"></div>
-<h2>Últimos 7 dias (IQAr)</h2><div class="barras" id="dias"></div><div class="eixo" id="ed"></div>
-<h2>Onde há sensores</h2>
-<div class="rol"><table><thead><tr><th>Local</th><th>IQAr</th><th>MP2,5</th><th>MP10</th><th>Horas</th></tr></thead><tbody id="sens"></tbody></table></div>
+<section class="cx" style="margin-bottom:16px"><h2>Resumo do dia</h2><p id="texto"></p><ul id="frases"></ul></section>
+<div class="par">
+<section class="cx"><h2>MP2,5 hora a hora (µg/m³)</h2><div class="barras" id="horas"></div><div class="eixo" id="eh"></div></section>
+<section class="cx"><h2>Últimos 7 dias (IQAr)</h2><div class="barras" id="dias"></div><div class="eixo" id="ed"></div></section>
+</div>
+<section class="cx"><h2>Onde há sensores</h2>
+<div class="rol"><table><thead><tr><th>Local</th><th>IQAr</th><th>MP2,5</th><th>MP10</th><th>Horas</th></tr></thead><tbody id="sens"></tbody></table></div></section>
 <footer class="mu" id="rod"></footer>
 </main>
 <script>
